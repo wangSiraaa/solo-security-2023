@@ -1,0 +1,13 @@
+{
+  "revision": "workshop-3",
+  "services": [
+    {"name": "notifier", "owner": "north", "roles": ["current", "north-view"]},
+    {"name": "assembler", "owner": "south", "roles": ["work-order"]},
+    {"name": "inspector", "owner": "north", "roles": ["north-view"]}
+  ],
+  "roles": [
+    {"name": "current", "includes": ["north-view"], "permissions": [{"scope": "events", "operation": "send"}]},
+    {"name": "north-view", "permissions": [{"scope": "north-catalog", "operation": "read"}]},
+    {"name": "work-order", "permissions": [{"scope": "material-ledger", "operation": "write"}]}
+  ]
+}
