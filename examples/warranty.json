@@ -1,0 +1,154 @@
+{
+  "revision": "warranty-4",
+  "services": [
+    {"name": "intake-room", "owner": "north", "roles": ["full-roll"]},
+    {"name": "colorant-station", "owner": "south", "roles": ["plain-only"]},
+    {"name": "head-inspector", "owner": "north", "roles": ["full-roll"]},
+    {"name": "general-clerk", "owner": "south", "roles": ["plain-only"]}
+  ],
+  "roles": [
+    {"name": "full-roll", "permissions": [
+      {"scope": "plain-mark", "operation": "read"},
+      {"scope": "dense-mark", "operation": "read"},
+      {"scope": "head-trace", "operation": "read"}
+    ]},
+    {"name": "plain-only", "permissions": [{"scope": "plain-mark", "operation": "read"}]}
+  ],
+  "ribbons": [
+    {
+      "id": "three-cell-roll",
+      "cells": [
+        {"index": 0, "base": ["plain-mark"], "hole": true},
+        {"index": 1, "base": ["plain-mark"]},
+        {"index": 2, "base": ["plain-mark"], "hole": true}
+      ],
+      "imprints": [
+        {"id": "shift-a", "category": "dense-mark", "cell": 1, "head": "backward", "rewound": true}
+      ]
+    },
+    {
+      "id": "plain-spare-roll",
+      "cells": [
+        {"index": 0, "base": ["plain-mark"], "hole": true},
+        {"index": 1, "base": ["plain-mark"]},
+        {"index": 2, "base": ["plain-mark"], "hole": true},
+        {"index": 3, "base": ["plain-mark"]},
+        {"index": 4, "base": ["plain-mark"]}
+      ],
+      "imprints": []
+    },
+    {
+      "id": "clean-middle-roll",
+      "cells": [
+        {"index": 0, "base": ["plain-mark"], "hole": true},
+        {"index": 1, "base": ["plain-mark"]},
+        {"index": 2, "base": ["plain-mark"], "hole": true}
+      ],
+      "imprints": []
+    },
+    {
+      "id": "blank-spare-roll",
+      "cells": [
+        {"index": 0, "hole": true},
+        {"index": 1},
+        {"index": 2, "hole": true}
+      ],
+      "imprints": []
+    }
+  ],
+  "warranty": {
+    "approved_external": ["colorant-station"],
+    "cases": [
+      {"number": "case-normal", "kind": "colorant", "small_segment_allowed": true,
+       "valid_from": 1, "valid_until": 6},
+      {"number": "case-contaminated", "kind": "colorant", "small_segment_allowed": true},
+      {"number": "case-clean", "kind": "colorant", "small_segment_allowed": false,
+       "manufacturer_approval": true},
+      {"number": "case-continuity", "kind": "continuity", "small_segment_allowed": true},
+      {"number": "case-head", "kind": "continuity", "small_segment_allowed": true,
+       "require_head": true},
+      {"number": "case-head-2", "kind": "continuity", "small_segment_allowed": true,
+       "require_head": true},
+      {"number": "case-external-a", "kind": "colorant", "small_segment_allowed": true},
+      {"number": "case-external-b", "kind": "colorant", "small_segment_allowed": true}
+    ],
+    "boxes": [
+      {"id": "spare-box", "ribbon": "plain-spare-roll", "strips": [
+        {"id": "spare-segment", "start": 0, "end": 2, "holes": [0, 2]}
+      ]},
+      {"id": "contam-box", "ribbon": "three-cell-roll", "strips": [
+        {"id": "contam-middle", "start": 1, "end": 1, "holes": []}
+      ]},
+      {"id": "clean-box", "ribbon": "clean-middle-roll", "strips": [
+        {"id": "clean-middle", "start": 1, "end": 1, "holes": []}
+      ]},
+      {"id": "split-box", "ribbon": "three-cell-roll", "strips": [
+        {"id": "split-left", "start": 0, "end": 0, "holes": [0]},
+        {"id": "split-right", "start": 1, "end": 2, "holes": [2]}
+      ]},
+      {"id": "shared-inhouse-first", "ribbon": "three-cell-roll", "strips": [
+        {"id": "shared-a-whole", "start": 0, "end": 2, "holes": [0, 2]}
+      ]},
+      {"id": "shared-external-first", "ribbon": "three-cell-roll", "strips": [
+        {"id": "shared-b-whole", "start": 0, "end": 2, "holes": [0, 2]}
+      ]},
+      {"id": "blank-box", "ribbon": "blank-spare-roll", "strips": [
+        {"id": "blank-whole", "start": 0, "end": 2, "holes": [0, 2]}
+      ]}
+    ],
+    "received": [
+      {"case": "case-normal", "box": "spare-box"},
+      {"case": "case-contaminated", "box": "contam-box"},
+      {"case": "case-clean", "box": "clean-box"},
+      {"case": "case-continuity", "box": "split-box"},
+      {"case": "case-head", "box": "shared-inhouse-first"},
+      {"case": "case-head-2", "box": "shared-external-first"},
+      {"case": "case-external-a", "box": "shared-inhouse-first"},
+      {"case": "case-external-b", "box": "shared-external-first"}
+    ],
+    "permits": [
+      {"case": "case-normal", "strip": "spare-segment"},
+      {"case": "case-contaminated", "strip": "contam-middle"}
+    ],
+    "steps": [
+      {"action": "read-back", "case": "case-normal"},
+      {"action": "deliver", "case": "case-normal", "strip": "spare-segment",
+       "recipient": "colorant-station", "arrangement": "segmented", "day": 3},
+      {"action": "fetch", "case": "case-normal"},
+
+      {"action": "deliver", "case": "case-contaminated", "strip": "contam-middle",
+       "recipient": "colorant-station", "arrangement": "segmented", "day": 3,
+       "expect_error": "cannot read dense-mark"},
+      {"action": "available", "case": "case-contaminated",
+       "recipient": "colorant-station", "day": 3},
+
+      {"action": "deliver", "case": "case-clean", "strip": "clean-middle",
+       "recipient": "colorant-station", "arrangement": "segmented", "day": 3,
+       "expect_error": "does not allow taking a small segment"},
+
+      {"action": "available", "case": "case-continuity", "recipient": "intake-room"},
+      {"action": "deliver", "case": "case-continuity", "strip": "split-left",
+       "recipient": "intake-room", "arrangement": "continuous",
+       "expect_error": "two witness holes are not on one continuous piece"},
+
+      {"action": "available", "case": "case-head", "recipient": "head-inspector"},
+      {"action": "deliver", "case": "case-head", "strip": "shared-a-whole",
+       "recipient": "head-inspector", "arrangement": "continuous"},
+      {"action": "fetch", "case": "case-head"},
+      {"action": "available", "case": "case-external-a",
+       "recipient": "colorant-station",
+       "note": "in-house took the roll first and sealed it; external needs today but waits"},
+
+      {"action": "cut", "case": "case-external-b", "strip": "shared-b-whole", "boundary": 0},
+      {"action": "deliver", "case": "case-external-b", "strip": "shared-b-whole.L",
+       "recipient": "colorant-station", "arrangement": "segmented"},
+      {"action": "available", "case": "case-head-2",
+       "recipient": "head-inspector",
+       "note": "external cut one end first; the two holes are now on different pieces"},
+
+      {"action": "available", "case": "case-external-a",
+       "recipient": "colorant-station",
+       "note": "the roll was sealed by the in-house head customer and not returned"}
+    ]
+  }
+}
